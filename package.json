@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "TvE Hub 产品矩阵发布站 · 静态产品发布页（深海科技风格）",
+  "description": "忆数 · 产品发布站（极简黑白毛玻璃单页）",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",

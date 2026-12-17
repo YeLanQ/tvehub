@@ -30,6 +30,16 @@ pnpm preview    # 预览构建产物
 
 `dist/` 为纯静态文件（`base: './'`，资源使用相对路径），可直接部署到任意静态托管 / CDN / 子目录。
 
+### GitHub Actions 自动部署
+
+`.github/workflows/deploy.yml` 会在推送到 `main` 或手动触发时自动构建并发布到 GitHub Pages：
+
+- 安装依赖（pnpm + Node 22）并执行 `pnpm build`
+- 将 `bundle/` 安装包复制到 `dist/bundle/`，保证相对路径下载可用
+- 上传 `dist/` 为 Pages 产物并部署
+
+首次使用需在仓库 **Settings → Pages → Build and deployment** 将 Source 设为 **GitHub Actions**。
+
 ## 空间分层（由下至上）
 
 | 层级 | 位置 | 说明 |
