@@ -206,6 +206,7 @@ html.is-diving .stage-inner > .scene {
 /* ---------- 通用按钮：反色实心 / 细线描边 ---------- */
 
 .btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -213,15 +214,21 @@ html.is-diving .stage-inner > .scene {
   height: 46px;
   padding: 0 24px;
   border-radius: var(--r-pill);
+  border: 1px solid var(--glass-edge);
   font-size: 14.5px;
   font-weight: 600;
   letter-spacing: 0.02em;
   white-space: nowrap;
+  background-image: var(--glass-sheen);
+  box-shadow: var(--shadow-btn);
+  backdrop-filter: blur(16px) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(16px) saturate(var(--glass-sat));
   transition:
     transform var(--dur-fast) var(--ease-out),
-    background var(--dur-fast),
+    background-color var(--dur-fast),
     border-color var(--dur-fast),
     color var(--dur-fast),
+    box-shadow var(--dur-fast),
     opacity var(--dur-fast);
 }
 
@@ -231,25 +238,29 @@ html.is-diving .stage-inner > .scene {
 
 .btn-primary {
   color: var(--accent-ink);
-  background: var(--accent);
-  box-shadow: none;
+  background-color: color-mix(in srgb, var(--accent) 90%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  box-shadow: var(--shadow-btn);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .btn-primary:hover {
-    opacity: 0.82;
+    background-color: var(--accent);
+    transform: translateY(-1px);
   }
 }
 
 .btn-ghost {
   color: var(--ink);
-  background: transparent;
-  border: 1px solid var(--line-strong);
+  background-color: var(--glass-btn);
+  border-color: var(--glass-edge);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .btn-ghost:hover {
-    border-color: var(--ink);
+    background-color: var(--glass-btn-hover);
+    border-color: var(--glass-edge-hi);
+    transform: translateY(-1px);
   }
 }
 
@@ -268,7 +279,9 @@ html.is-diving .stage-inner > .scene {
   border-radius: var(--r-pill);
   background: var(--toast-bg);
   border: 1px solid var(--toast-line);
-  box-shadow: none;
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   color: var(--ink);
   font-size: 13.5px;
   white-space: nowrap;

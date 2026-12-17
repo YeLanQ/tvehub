@@ -6,7 +6,7 @@
 产品形态、区块编排、设计语言各自独立成层 —— 换设计语言或换产品只动对应层的数据 / CSS，不需要重写页面。
 
 - **技术栈**：Vue 3（`<script setup>` + TypeScript）+ Vite + pnpm（零 3D / Canvas 运行时；背景只有一块纯色）
-- **视觉**：极简黑白 —— 深色系统下是纯黑底 + 纯白文字，浅色系统下自动切到纯白底 + 纯黑文字（`prefers-color-scheme`）；全站只用 1px 细线、反色实心按钮与留白，没有彩色、渐变、发光、玻璃高光或粒子，避免审美疲劳
+- **视觉**：极简黑白毛玻璃 —— 深色系统下是纯黑底 + 纯白文字，浅色系统下自动切到纯白底 + 纯黑文字（`prefers-color-scheme`）；卡片与按钮为半透明浮动玻璃（`backdrop-filter` 毛玻璃 + 细边高光），无阴影、无彩色、无外发光，避免审美疲劳
 - **背景表达**：没有装饰层，只有跟随浏览器主题的纯色底；把注意力完全留给排版、下载入口与镜头潜入式转场
 - **下载入口**：忆数创作台、忆数空间 · 卡片获取按钮 + 旗舰下载台 + 结尾快捷下载；华为应用市场作为应用商店入口直接跳转，不展示为安装包下载
 - **文案口径**：全站中文文案不中英文混排；不展示版本号、安装包文件名、便携版或工具数量
@@ -35,7 +35,7 @@ pnpm preview    # 预览构建产物
 | 层级 | 位置 | 说明 |
 | --- | --- | --- |
 | 1 背景层 | `system/backdrop/OceanBackdrop.vue` | 一块跟随浏览器浅色 / 深色的纯色底，无渐变、无粒子、无动画 |
-| 2 内容层 | `system/sections/*` + `ProductCard` 等 | 镜头潜入下一层时，每层内容仍保留 3D 纵深转场（前后景 `translateZ` 分层），但面板退化为 1px 细线 + 极浅填充；悬停只改边框与底色 |
+| 2 内容层 | `system/sections/*` + `ProductCard` 等 | 镜头潜入下一层时，每层内容仍保留 3D 纵深转场（前后景 `translateZ` 分层）；卡片与按钮为无阴影的半透明毛玻璃浮动面板 |
 | 3 导航层 | `system/ui/DepthHud.vue` | 顶部一条极简悬浮导航（当前项为反色胶囊），不再有深度轨与读数 |
 | 4 全局提示 | `.toast` | 下载占位提示 |
 
@@ -80,7 +80,7 @@ L5 装配壳     src/App.vue               把 blueprint × registry 渲染为�
 
 - 配色：`--accent-rgb` / `--accent-ink` / `--line-rgb` / `--ink*`
 - 形状：`--r-card` / `--r-panel` / `--r-md` / `--r-sm`
-- 表面与细线：`--glass-float` / `--glass-float-hover` / `--glass-edge` / `--line` / `--line-strong`（极简模式下 `--glass-blur: 0px`、所有阴影为 `none`）
+- 表面与细线：`--glass-float` / `--glass-float-hover` / `--glass-btn` / `--glass-btn-hover` / `--glass-edge` / `--glass-edge-hi` / `--glass-blur` / `--glass-sat` / `--line` / `--line-strong`（所有阴影保持 `none`）
 - 背景：`--bg`；浅色覆盖集中在 theme.css 底部的 `@media (prefers-color-scheme: light)`
 - 潜入转场的景深 / 倾角 / 侧倾幅度：`src/composables/useDive.ts` 的 `apply()`（各层 `tz / ty / rx / ry / rz / opacity / blur`）与 `roll`；缓动时长在 `go()` 的 `dur = 950`
 

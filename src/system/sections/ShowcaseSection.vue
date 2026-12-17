@@ -348,8 +348,12 @@ const specs = computed(() => p.value.specs ?? product.value.specs ?? [])
   border-radius: var(--r-pill);
   font-size: 11.5px;
   color: var(--ink-soft);
-  background: transparent;
-  border: 1px solid var(--line);
+  background-color: var(--glass-btn);
+  background-image: var(--glass-sheen);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow-btn);
+  backdrop-filter: blur(12px) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(12px) saturate(var(--glass-sat));
   white-space: nowrap;
 }
 
@@ -368,20 +372,26 @@ const specs = computed(() => p.value.specs ?? product.value.specs ?? [])
   gap: 14px;
   padding: 10px 12px 10px 14px;
   border-radius: var(--r-panel);
-  background: var(--glass-float);
-  border: 1px solid var(--line);
+  background-color: var(--glass-float);
+  background-image: var(--glass-sheen);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   transition:
     transform 0.28s var(--ease-out),
     border-color 0.28s,
-    background 0.28s;
+    background-color 0.28s,
+    box-shadow 0.28s;
 }
 
-/* 悬停抬升与光晕只给鼠标设备；触屏只保留 :active 的轻微按压缩放 */
+/* 悬停悬浮抬升只给鼠标设备；触屏只保留 :active 的轻微按压缩放 */
 @media (hover: hover) and (pointer: fine) {
   .dl-main:hover {
     transform: translateX(4px);
-    border-color: var(--ink);
-    background: var(--glass-float-hover);
+    border-color: var(--glass-edge-hi);
+    background-color: var(--glass-float-hover);
+    box-shadow: var(--shadow-float-hover);
   }
 }
 
@@ -397,8 +407,10 @@ const specs = computed(() => p.value.specs ?? product.value.specs ?? [])
   flex: none;
   border-radius: var(--r-sm);
   color: var(--ink);
-  background: transparent;
-  border: 1px solid var(--line);
+  background-color: var(--glass-btn);
+  background-image: var(--glass-sheen);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow-btn);
 }
 
 .dl-ic :deep(.plat-svg) {

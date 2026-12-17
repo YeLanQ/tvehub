@@ -80,18 +80,26 @@ const props = defineProps<{ product: Product; index: number }>()
   gap: 12px;
   padding: 18px 18px 16px;
   border-radius: var(--r-card);
-  background: var(--glass-float);
-  border: 1px solid var(--line);
+  background-color: var(--glass-float);
+  background-image: var(--glass-sheen);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   transition:
+    transform 0.3s var(--ease-out),
     border-color 0.3s,
-    background 0.3s;
+    background-color 0.3s,
+    box-shadow 0.3s;
 }
 
-/* 悬停只改边框与底色；仅鼠标设备生效 */
+/* 悬停悬浮抬升只给鼠标设备；触屏不出现高亮填充 / 光晕 */
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
-    border-color: var(--ink);
-    background: var(--glass-float-hover);
+    transform: translateY(-2px);
+    border-color: var(--glass-edge-hi);
+    background-color: var(--glass-float-hover);
+    box-shadow: var(--shadow-float-hover);
   }
 }
 
@@ -110,8 +118,10 @@ const props = defineProps<{ product: Product; index: number }>()
   border-radius: var(--r-md);
   overflow: hidden;
   color: var(--ink);
-  background: transparent;
-  border: 1px solid var(--line);
+  background-color: var(--glass-btn);
+  background-image: var(--glass-sheen);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow-btn);
 }
 
 .ident {
@@ -163,20 +173,25 @@ const props = defineProps<{ product: Product; index: number }>()
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 36px;
+  min-height: 40px;
   padding: 4px 6px;
   border-radius: var(--r-sm);
   font-size: 12px;
   font-weight: 500;
   color: var(--ink);
-  background: transparent;
-  border: 1px solid var(--line);
+  background-color: var(--glass-btn);
+  background-image: var(--glass-sheen);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow-btn);
+  backdrop-filter: blur(14px) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(14px) saturate(var(--glass-sat));
   white-space: nowrap;
   transition:
-    background 0.25s,
+    transform 0.25s var(--ease-out),
+    background-color 0.25s,
     border-color 0.25s,
-    color 0.25s,
-    transform 0.25s var(--ease-out);
+    box-shadow 0.25s,
+    color 0.25s;
 }
 
 .dl-txt {
@@ -218,19 +233,19 @@ const props = defineProps<{ product: Product; index: number }>()
 /* 触屏上只保留按下的轻微缩放反馈，不出现高亮填充 / 光晕 */
 @media (hover: hover) and (pointer: fine) {
   .dl-btn:hover {
-    color: var(--accent-ink);
-    background: var(--accent);
-    border-color: var(--accent);
+    color: var(--ink);
+    background-color: var(--glass-btn-hover);
+    border-color: var(--glass-edge-hi);
+    transform: translateY(-1px);
   }
 
   .dl-btn:hover .dl-ico {
     opacity: 1;
-    transform: translateY(1px);
   }
 
   .dl-btn:hover .dl-note {
     color: inherit;
-    opacity: 0.8;
+    opacity: 0.82;
   }
 }
 
@@ -250,7 +265,7 @@ const props = defineProps<{ product: Product; index: number }>()
     font-size: 12px;
   }
   .dl-btn {
-    min-height: 32px;
+    min-height: 36px;
     padding: 3px 9px;
     font-size: 12px;
   }

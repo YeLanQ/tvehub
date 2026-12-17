@@ -3,12 +3,13 @@
 </template>
 
 <style scoped>
-/* 极简背景：只有一块跟随主题的纯色（深色纯黑 / 浅色纯白） */
+/* 背景层：单色底 + 低对比柔和光晕，为毛玻璃提供可折射的层次 */
 .backdrop {
   position: fixed;
   inset: 0;
   z-index: var(--z-backdrop);
-  background: var(--bg);
   pointer-events: none;
+  background-color: var(--bg);
+  background-image: var(--bd-ambient);
 }
 </style>

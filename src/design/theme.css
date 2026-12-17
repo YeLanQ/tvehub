@@ -48,7 +48,7 @@
   --grad-text: linear-gradient(#ffffff, #ffffff);
   --grad-rail: var(--line-strong);
 
-  /* —— 表面：只用细线和极浅填充，不用玻璃模糊 / 投影 —— */
+  /* —— 表面：半透明浮动玻璃（毛玻璃 + 细边高光 + 柔和投影）—— */
   --glass: transparent;
   --glass-deep: transparent;
   --well: transparent;
@@ -56,24 +56,32 @@
   --panel-soft: transparent;
   --panel-line: var(--line);
   --node-bg: #000000;
-  --toast-bg: #0c0c0c;
-  --toast-line: rgba(255, 255, 255, 0.36);
+  --toast-bg: rgba(18, 18, 20, 0.78);
+  --toast-line: rgba(255, 255, 255, 0.22);
   --hud-fade: linear-gradient(180deg, rgba(0, 0, 0, 0.82), transparent);
 
-  --glass-blur: 0px;
-  --glass-sat: 100%;
-  --glass-float: rgba(255, 255, 255, 0.05);
-  --glass-float-hover: rgba(255, 255, 255, 0.09);
-  --glass-edge: rgba(255, 255, 255, 0.22);
-  --glass-edge-hi: transparent;
-  --glass-sheen: none;
+  --glass-blur: 22px;
+  --glass-sat: 150%;
+  --glass-float: rgba(255, 255, 255, 0.065);
+  --glass-float-hover: rgba(255, 255, 255, 0.105);
+  --glass-btn: rgba(255, 255, 255, 0.07);
+  --glass-btn-hover: rgba(255, 255, 255, 0.145);
+  --glass-edge: rgba(255, 255, 255, 0.16);
+  --glass-edge-hi: rgba(255, 255, 255, 0.34);
+  --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 46%);
 
   --shadow-float: none;
   --shadow-float-hover: none;
-  --shadow-card: none;
+  --shadow-btn: none;
   --shadow-accent: none;
   --inset-hi: none;
   --text-glow: 0 0 0 transparent;
+
+  /* 背景氛围：低对比单色光晕，让毛玻璃有可折射的层次 */
+  --bd-ambient:
+    radial-gradient(58% 52% at 18% 12%, rgba(255, 255, 255, 0.1), transparent 70%),
+    radial-gradient(52% 50% at 84% 80%, rgba(255, 255, 255, 0.07), transparent 72%),
+    radial-gradient(64% 56% at 62% 8%, rgba(200, 210, 230, 0.055), transparent 72%);
 
   /* —— 主视觉占位（装饰图形已移除，保留变量供组件引用）—— */
   --viz-core: #ffffff;
@@ -126,14 +134,26 @@
     --grad-text: linear-gradient(#000000, #000000);
 
     --node-bg: #ffffff;
-    --toast-bg: #ffffff;
-    --toast-line: rgba(0, 0, 0, 0.36);
+    --toast-bg: rgba(255, 255, 255, 0.78);
+    --toast-line: rgba(0, 0, 0, 0.16);
     --hud-fade: linear-gradient(180deg, rgba(255, 255, 255, 0.85), transparent);
 
-    --glass-float: rgba(0, 0, 0, 0.04);
-    --glass-float-hover: rgba(0, 0, 0, 0.08);
-    --glass-edge: rgba(0, 0, 0, 0.2);
-    --glass-edge-hi: transparent;
+    --glass-float: rgba(255, 255, 255, 0.72);
+    --glass-float-hover: rgba(255, 255, 255, 0.92);
+    --glass-btn: rgba(255, 255, 255, 0.65);
+    --glass-btn-hover: rgba(255, 255, 255, 0.94);
+    --glass-edge: rgba(0, 0, 0, 0.12);
+    --glass-edge-hi: rgba(0, 0, 0, 0.3);
+    --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 48%);
+
+    --shadow-float: none;
+    --shadow-float-hover: none;
+    --shadow-btn: none;
+
+    --bd-ambient:
+      radial-gradient(58% 52% at 18% 12%, rgba(255, 255, 255, 0.95), transparent 70%),
+      radial-gradient(54% 52% at 84% 80%, rgba(15, 23, 42, 0.1), transparent 72%),
+      radial-gradient(60% 50% at 62% 8%, rgba(15, 23, 42, 0.055), transparent 72%);
 
     --viz-core: #000000;
     --viz-orb: rgba(0, 0, 0, 0.35);

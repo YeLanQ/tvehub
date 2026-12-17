@@ -147,18 +147,26 @@ const quick = computed(() => {
   gap: 11px;
   padding: 11px 12px;
   border-radius: var(--r-panel);
-  background: var(--glass-float);
-  border: 1px solid var(--line);
+  background-color: var(--glass-float);
+  background-image: var(--glass-sheen);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   transition:
+    transform 0.28s var(--ease-out),
     border-color 0.28s,
-    background 0.28s;
+    background-color 0.28s,
+    box-shadow 0.28s;
 }
 
-/* 悬停只改边框与底色；仅鼠标设备生效 */
+/* 悬停悬浮抬升只给鼠标设备；触屏不出现高亮填充 / 光晕 */
 @media (hover: hover) and (pointer: fine) {
   .q-btn:hover {
-    border-color: var(--ink);
-    background: var(--glass-float-hover);
+    transform: translateY(-2px);
+    border-color: var(--glass-edge-hi);
+    background-color: var(--glass-float-hover);
+    box-shadow: var(--shadow-float-hover);
   }
 
   .q-btn:hover .q-arrow {
@@ -176,8 +184,8 @@ const quick = computed(() => {
   border-radius: var(--r-sm);
   overflow: hidden;
   color: var(--ink);
-  background: transparent;
-  border: 1px solid var(--line);
+  background-color: var(--glass-btn);
+  border: 1px solid var(--glass-edge);
 }
 
 .q-glyph :deep(.glyph-svg) {

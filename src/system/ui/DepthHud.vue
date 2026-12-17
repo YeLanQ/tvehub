@@ -49,8 +49,12 @@ const emit = defineEmits<{ (e: 'go', index: number): void }>()
   gap: 2px;
   padding: 4px;
   border-radius: var(--r-pill);
-  background: var(--bg);
-  border: 1px solid var(--line);
+  background-color: var(--glass-float-hover);
+  background-image: var(--glass-sheen);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
 }
 
 .nav-item {
