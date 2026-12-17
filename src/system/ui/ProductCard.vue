@@ -30,6 +30,7 @@ const props = defineProps<{ product: Product; index: number }>()
         :href="link.href"
         :target="link.href.startsWith('http') ? '_blank' : undefined"
         :rel="link.href.startsWith('http') ? 'noopener noreferrer' : undefined"
+        :download="link.href !== '#' && !link.href.startsWith('http') ? '' : undefined"
         :aria-label="`${props.product.name} · ${link.label}`"
         @click="handleDownload($event, props.product, link)"
       >

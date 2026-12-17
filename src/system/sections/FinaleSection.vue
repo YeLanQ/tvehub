@@ -37,6 +37,7 @@ const quick = computed(() => {
         :href="q.link.href"
         :target="q.link.href.startsWith('http') ? '_blank' : undefined"
         :rel="q.link.href.startsWith('http') ? 'noopener noreferrer' : undefined"
+        :download="q.link.href !== '#' && !q.link.href.startsWith('http') ? '' : undefined"
         @click="handleDownload($event, q.product, q.link)"
       >
         <span class="q-glyph"><ProductGlyph :id="q.product.glyph ?? q.product.id" /></span>

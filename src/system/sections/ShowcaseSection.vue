@@ -36,6 +36,7 @@ const specs = computed(() => p.value.specs ?? product.value.specs ?? [])
           :href="link.href"
           :target="link.href.startsWith('http') ? '_blank' : undefined"
           :rel="link.href.startsWith('http') ? 'noopener noreferrer' : undefined"
+          :download="link.href !== '#' && !link.href.startsWith('http') ? '' : undefined"
           @click="handleDownload($event, product, link)"
         >
           <span class="sheen" aria-hidden="true"></span>

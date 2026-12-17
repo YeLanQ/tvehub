@@ -105,10 +105,9 @@ L5 装配壳     src/App.vue               把 blueprint × registry 渲染为�
 
 `src/content/products.ts` 中每条下载的 `href`：
 
+- `./bundle/…`：相对路径下载，由服务器按站点根路径自动补全（`tvehub-x64-setup.exe`、`tvehub-release.apk`、`memora-release.apk`），点击直接下载
 - `http(s)://…`：新标签页直接跳转（华为应用市场入口即此类，并标记 `store: true`）
-- `'#'`：弹出「下载链接待接入」Toast（当前占位）
-
-`note` 为附加提示（安卓版与华为应用市场入口标注“推荐使用平板”）。界面不展示版本号、安装包体积与安装包文件名。应用市场入口可把 `href` 换成对应应用的商店详情页。
+- `'#'`：弹出「下载链接待接入」Toast（当前占位，如忆数空间 Windows 版）
 
 ## 目录结构
 

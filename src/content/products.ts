@@ -52,13 +52,13 @@ export const products: Product[] = [
       {
         platform: 'windows',
         label: 'Windows 版',
-        href: '#',
+        href: './bundle/tvehub-x64-setup.exe',
       },
       {
         platform: 'android',
         label: '安卓版',
         note: '推荐使用平板',
-        href: '#',
+        href: './bundle/tvehub-release.apk',
       },
       {
         platform: 'harmony',
@@ -80,13 +80,13 @@ export const products: Product[] = [
       {
         platform: 'windows',
         label: 'Windows 版',
-        href: '#',
+        href: './bundle/memora-x64-setup.exe',
       },
       {
         platform: 'android',
         label: '安卓版',
         note: '推荐使用平板',
-        href: '#',
+        href: './bundle/memora-release.apk',
       },
       {
         platform: 'harmony',
