@@ -15,8 +15,6 @@ export interface DownloadLink {
   platform: PlatformKey
   /** 按钮文案，如 Windows 版 / 安卓版 / 华为应用市场 */
   label: string
-  /** 体积（仅直接下载展示） */
-  size?: string
   /** 附加提示（如移动端推荐使用平板） */
   note?: string
   /** '#' 为占位；http(s) 链接直接跳转 */
@@ -54,13 +52,11 @@ export const products: Product[] = [
       {
         platform: 'windows',
         label: 'Windows 版',
-        size: '54.6 MB',
         href: '#',
       },
       {
         platform: 'android',
         label: '安卓版',
-        size: '83.1 MB',
         note: '推荐使用平板',
         href: '#',
       },
@@ -84,13 +80,11 @@ export const products: Product[] = [
       {
         platform: 'windows',
         label: 'Windows 版',
-        size: '6.5 MB',
         href: '#',
       },
       {
         platform: 'android',
         label: '安卓版',
-        size: '3.1 MB',
         note: '推荐使用平板',
         href: '#',
       },

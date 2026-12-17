@@ -42,8 +42,8 @@ const specs = computed(() => p.value.specs ?? product.value.specs ?? [])
           <span class="dl-ic"><PlatformIcon :name="link.platform" /></span>
           <span class="dl-meta">
             <b>{{ link.label }}</b>
-            <small>
-              {{ link.store ? '在应用市场中打开' : link.size }}<template v-if="link.note"> · {{ link.note }}</template>
+            <small v-if="link.store || link.note">
+              {{ link.store ? '在应用市场中打开' : '' }}<template v-if="link.store && link.note"> · </template>{{ link.note }}
             </small>
           </span>
           <span class="dl-go">
