@@ -1,0 +1,330 @@
+/* ============================================================
+   L0 · 全局基础样式（极简黑白 · reset / 舞台 / 排版 / 按钮 / Toast）
+   ------------------------------------------------------------
+   只消费 tokens.css 与主题语义变量（design/theme.css），
+   不出现彩色、渐变或发光；深浅色由主题自动切换。
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  background: var(--bg);
+  /* 触屏点选不出现系统高亮块 */
+  -webkit-tap-highlight-color: transparent;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+/* 自定义下潜动画期间暂停吸附，让 3D 过渡逐帧完整呈现；落位后吸附恢复 */
+html.is-diving {
+  scroll-snap-type: none;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-x: hidden;
+  /* 不使用 antialiased 瘦字模式，避免纯黑底上的细字被压薄、发虚 */
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+  text-rendering: auto;
+}
+
+#app {
+  position: relative;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+::selection {
+  background: var(--selection-bg);
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- 下潜轨道：原生滚动 + sticky 舞台 + 吸附锚点 ---------- */
+
+.track {
+  position: relative;
+}
+
+.snap-anchor {
+  height: 100vh;
+  height: 100svh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  pointer-events: none;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: var(--z-stage);
+}
+
+.stage-inner {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  perspective: 1500px;
+  perspective-origin: 50% 46%;
+  overflow: hidden;
+  /* 镜头侧倾（--dive-roll 由 useDive 写入，静止为 0，切换途中交替方向侧倾）；
+   静止与切换全程不做缩放，避免内容先放大再缩回，也保持文字按原生像素清晰渲染 */
+  transform-origin: 50% 46%;
+  transform: rotateZ(var(--dive-roll, 0deg));
+}
+
+/* 仅在切换动画期间提示合成层 */
+html.is-diving .stage-inner {
+  will-change: transform;
+}
+
+.stage-inner > .scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  padding: var(--scene-pad-top) var(--scene-pad-x) var(--scene-pad-bottom);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: auto;
+  visibility: hidden;
+}
+
+/* 仅在切换动画期间提示合成层，静止时保持文字按原生渲染清晰显示 */
+html.is-diving .stage-inner > .scene {
+  will-change: transform, opacity, filter;
+}
+
+.scene-shell {
+  width: min(var(--content-max), 100%);
+  margin: 0 auto;
+  /* 场景内部纵深：子元素可用 translateZ 分层，转场旋转时自然产生前后景视差 */
+  transform-style: preserve-3d;
+}
+
+/* 流光装饰已移除：极简模式下隐藏所有 .sheen 元素 */
+.sheen {
+  display: none;
+}
+
+/* ---------- 通用排版 ---------- */
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.eyebrow .en {
+  color: var(--ink-faint);
+}
+
+.h2 {
+  font-size: clamp(30px, 3.6vw, 46px);
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* 原来的彩色渐变字：极简模式下就是正文色 */
+.grad-text {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* ---------- 通用按钮：反色实心 / 细线描边 ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 46px;
+  padding: 0 24px;
+  border-radius: var(--r-pill);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background var(--dur-fast),
+    border-color var(--dur-fast),
+    color var(--dur-fast),
+    opacity var(--dur-fast);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  color: var(--accent-ink);
+  background: var(--accent);
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    opacity: 0.82;
+  }
+}
+
+.btn-ghost {
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover {
+    border-color: var(--ink);
+  }
+}
+
+/* ---------- 全局 Toast（z 轴最上层） ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 34px;
+  z-index: var(--z-toast);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 11px 20px;
+  border-radius: var(--r-pill);
+  background: var(--toast-bg);
+  border: 1px solid var(--toast-line);
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 13.5px;
+  white-space: nowrap;
+  transform: translate(-50%, 0);
+}
+
+.toast-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+  flex: none;
+}
+
+.toast-enter-active,
+.toast-leave-active {
+  transition:
+    opacity var(--dur-mid) var(--ease-out),
+    transform var(--dur-mid) var(--ease-out);
+}
+
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translate(-50%, 16px);
+}
+
+/* ---------- 响应式通用 ---------- */
+
+@media (max-width: 1024px) {
+  .stage-inner > .scene {
+    padding: 84px clamp(18px, 4vw, 40px) 74px;
+  }
+}
+
+@media (max-width: 900px) {
+  .scene-shell {
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .stage-inner > .scene {
+    padding: 70px 18px 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  html {
+    scroll-snap-type: y proximity;
+  }
+}

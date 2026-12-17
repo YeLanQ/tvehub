@@ -1,0 +1,41 @@
+/* ============================================================
+   L0 · 基础令牌（与设计语言无关的稳定尺度）
+   ------------------------------------------------------------
+   这一层只放「不随周更设计语言而变」的东西：字体栈、动效曲线、z 轴层级、
+   版式节奏、运行时变量。颜色 / 圆角 / 材质 / 氛围一律交给主题
+   （design/theme.css），组件只消费语义变量。
+   ============================================================ */
+
+:root {
+  /* 字体 */
+  --font-sans: "HarmonyOS Sans SC", "MiSans", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei",
+    "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "SF Mono", "SFMono-Regular", Consolas, "Liberation Mono",
+    monospace;
+
+  /* 动效 */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 0.25s;
+  --dur-mid: 0.35s;
+  --dur-slow: 0.6s;
+
+  /* 单页多层结构在 z 轴上的顺序：动态背景 → 环境玻璃 → 浮动内容 → HUD → Toast */
+  --z-backdrop: 0;
+  --z-ambient: 5;
+  --z-stage: 10;
+  --z-hud: 40;
+  --z-toast: 80;
+
+  /* 版面节奏 */
+  --scene-pad-x: clamp(20px, 5vw, 68px);
+  --scene-pad-top: 84px;
+  --scene-pad-bottom: 74px;
+  --content-max: 1200px;
+  --hud-blur: 14px;
+
+  /* 运行时变量（由脚本写入，不属于任何主题） */
+  --p: 0; /* 下潜进度 0→1 */
+  --mx: 0; /* 指针视差 -1→1 */
+  --my: 0;
+}

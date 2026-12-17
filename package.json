@@ -1,0 +1,21 @@
+{
+  "name": "tvehub-release",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "TvE Hub 产品矩阵发布站 · 静态产品发布页（深海科技风格）",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4",
+    "vue-tsc": "^3.4.1"
+  }
+}

@@ -1,0 +1,144 @@
+/* ============================================================
+   L1 · 主题（极简黑白 · 跟随浏览器浅色 / 深色）
+   ------------------------------------------------------------
+   默认按深色系统（纯黑 #000 + 纯白文字）给值；
+   浏览器为浅色时由 @media (prefers-color-scheme: light) 整体切到
+   纯白 #fff + 纯黑文字。没有任何彩色、渐变、发光或玻璃高光，
+   只保留 1px 细线、反色主按钮和留白。每周想换设计语言时改这一份即可。
+   ============================================================ */
+
+:root {
+  color-scheme: light dark;
+
+  /* —— 形状 —— */
+  --r-pill: 999px;
+  --r-card: 12px;
+  --r-panel: 12px;
+  --r-md: 10px;
+  --r-sm: 8px;
+  --r-xs: 6px;
+
+  /* —— 深色（默认）：纯黑底 + 纯白字 —— */
+  --bg: #000000;
+  --bg-soft: #0a0a0a;
+  --ink: #ffffff;
+  --ink-soft: rgba(255, 255, 255, 0.84);
+  --ink-dim: rgba(255, 255, 255, 0.66);
+  --ink-faint: rgba(255, 255, 255, 0.46);
+
+  --line-rgb: 255 255 255;
+  --line: rgba(255, 255, 255, 0.22);
+  --line-strong: rgba(255, 255, 255, 0.44);
+
+  /* 强调色 = 前景反色（深色下白按钮黑字，浅色下黑按钮白字） */
+  --accent-rgb: 255 255 255;
+  --accent: rgb(var(--accent-rgb));
+  --accent-2-rgb: 204 204 204;
+  --accent-2: rgb(var(--accent-2-rgb));
+  --accent-3-rgb: 150 150 150;
+  --accent-3: rgb(var(--accent-3-rgb));
+  --accent-warm-rgb: 255 255 255;
+  --accent-warm: rgb(var(--accent-warm-rgb));
+  --accent-ink: #000000;
+  --accent-bright: #ffffff;
+  --selection-bg: rgba(255, 255, 255, 0.22);
+
+  --grad-accent: #ffffff;
+  --grad-active: #ffffff;
+  --grad-text: linear-gradient(#ffffff, #ffffff);
+  --grad-rail: var(--line-strong);
+
+  /* —— 表面：只用细线和极浅填充，不用玻璃模糊 / 投影 —— */
+  --glass: transparent;
+  --glass-deep: transparent;
+  --well: transparent;
+  --panel: transparent;
+  --panel-soft: transparent;
+  --panel-line: var(--line);
+  --node-bg: #000000;
+  --toast-bg: #0c0c0c;
+  --toast-line: rgba(255, 255, 255, 0.36);
+  --hud-fade: linear-gradient(180deg, rgba(0, 0, 0, 0.82), transparent);
+
+  --glass-blur: 0px;
+  --glass-sat: 100%;
+  --glass-float: rgba(255, 255, 255, 0.05);
+  --glass-float-hover: rgba(255, 255, 255, 0.09);
+  --glass-edge: rgba(255, 255, 255, 0.22);
+  --glass-edge-hi: transparent;
+  --glass-sheen: none;
+
+  --shadow-float: none;
+  --shadow-float-hover: none;
+  --shadow-card: none;
+  --shadow-accent: none;
+  --inset-hi: none;
+  --text-glow: 0 0 0 transparent;
+
+  /* —— 主视觉占位（装饰图形已移除，保留变量供组件引用）—— */
+  --viz-core: #ffffff;
+  --viz-orb: rgba(255, 255, 255, 0.4);
+  --sonar-plate-bg: transparent;
+
+  /* —— 背景：只有一块纯色 —— */
+  --bd-base: #000000;
+  --bd-ocean: #000000;
+  --bd-dusk-glow: none;
+  --bd-lagoon-glow: none;
+  --bd-twilight-glow: none;
+  --bd-abyss-glow: none;
+  --bd-trench-glow: none;
+  --bd-vignette: none;
+  --bd-star-core: transparent;
+  --bd-star-halo: transparent;
+  --bd-snow-core: transparent;
+  --bd-snow-halo: transparent;
+
+  --ambient-fill: transparent;
+  --ambient-edge: transparent;
+}
+
+/* —— 浅色：纯白底 + 纯黑字 —— */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f5f5f5;
+    --ink: #000000;
+    --ink-soft: rgba(0, 0, 0, 0.82);
+    --ink-dim: rgba(0, 0, 0, 0.64);
+    --ink-faint: rgba(0, 0, 0, 0.46);
+
+    --line-rgb: 0 0 0;
+    --line: rgba(0, 0, 0, 0.2);
+    --line-strong: rgba(0, 0, 0, 0.42);
+
+    --accent-rgb: 0 0 0;
+    --accent: rgb(var(--accent-rgb));
+    --accent-2-rgb: 60 60 60;
+    --accent-3-rgb: 110 110 110;
+    --accent-warm-rgb: 0 0 0;
+    --accent-ink: #ffffff;
+    --accent-bright: #000000;
+    --selection-bg: rgba(0, 0, 0, 0.16);
+
+    --grad-accent: #000000;
+    --grad-active: #000000;
+    --grad-text: linear-gradient(#000000, #000000);
+
+    --node-bg: #ffffff;
+    --toast-bg: #ffffff;
+    --toast-line: rgba(0, 0, 0, 0.36);
+    --hud-fade: linear-gradient(180deg, rgba(255, 255, 255, 0.85), transparent);
+
+    --glass-float: rgba(0, 0, 0, 0.04);
+    --glass-float-hover: rgba(0, 0, 0, 0.08);
+    --glass-edge: rgba(0, 0, 0, 0.2);
+    --glass-edge-hi: transparent;
+
+    --viz-core: #000000;
+    --viz-orb: rgba(0, 0, 0, 0.35);
+
+    --bd-base: #ffffff;
+    --bd-ocean: #ffffff;
+  }
+}

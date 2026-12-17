@@ -1,0 +1,92 @@
+<script setup lang="ts">
+import type { SceneListItem } from '../../content/blueprint'
+
+defineProps<{
+  /** 下潜节点（由 blueprint 派生） */
+  scenes: SceneListItem[]
+  activeIndex: number
+}>()
+
+const emit = defineEmits<{ (e: 'go', index: number): void }>()
+</script>
+
+<template>
+  <!-- 极简 HUD：只有一条悬浮导航 -->
+  <header class="hud-top">
+    <nav class="hud-nav" aria-label="场景导航">
+      <button
+        v-for="(s, i) in scenes"
+        :key="s.key"
+        type="button"
+        class="nav-item"
+        :class="{ active: i === activeIndex }"
+        :aria-current="i === activeIndex ? 'true' : undefined"
+        @click="emit('go', i)"
+      >
+        {{ s.navLabel || s.name }}
+      </button>
+    </nav>
+  </header>
+</template>
+
+<style scoped>
+.hud-top {
+  position: fixed;
+  top: 24px;
+  left: 0;
+  right: 0;
+  z-index: var(--z-hud);
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.hud-nav {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.nav-item {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  color: var(--ink-dim);
+  white-space: nowrap;
+  transition:
+    color var(--dur-fast),
+    background var(--dur-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-item:hover {
+    color: var(--ink);
+  }
+}
+
+.nav-item.active {
+  color: var(--accent-ink);
+  font-weight: 600;
+  background: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .hud-top {
+    top: 14px;
+  }
+  .nav-item {
+    height: 32px;
+    padding: 0 13px;
+    font-size: 12.5px;
+  }
+}
+</style>
