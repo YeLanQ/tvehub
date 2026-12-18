@@ -40,6 +40,25 @@ pnpm preview    # 预览构建产物
 
 首次使用需在仓库 **Settings → Pages → Build and deployment** 将 Source 设为 **GitHub Actions**。
 
+### Nginx 一键部署（Linux 服务器）
+
+`deploy.sh` 与 studio 部署脚本同源设计：服务器已装 nginx 即可一键完成构建、发布与网关配置（脚本不代装 nginx）。
+
+```bash
+./deploy.sh                         # 明文 HTTP 80：自动构建 → 同步 bundle → 发布到 /var/www/tvehub-release → 配 nginx
+./deploy.sh --domain example.com --cert /etc/letsencrypt/live/example.com/fullchain.pem \
+            --key /etc/letsencrypt/live/example.com/privkey.pem   # TLS + 80→443 + HTTP/2
+./deploy.sh --print-conf            # 只打印渲染后的 nginx 配置（零副作用）
+./deploy.sh --dry-run               # 渲染到 run/ 并预演，不构建不发布
+./deploy.sh --wire-include          # 主配置没有 include 通配时自动接线（备份 + 校验失败还原）
+./deploy.sh --skip-build            # 跳过构建，直接用现有 dist/ 发布
+```
+
+- 配置写在根目录 `deploy.conf`（`DOMAIN` / `CERT` / `KEY` / `WEB_ROOT` / `BUILD`），命令行参数优先；模板在 `nginx/tvehub-release.conf.template`
+- 站点目录缺省 `/var/www/tvehub-release`（独立于仓库，nginx 可读）；重跑脚本 = 重新构建发布并 reload；`nginx -t` 失败自动回滚本次配置
+- 网关只做静态伺服 + TLS + 压缩 / 连接闸：`/assets/` 带哈希资源长缓存、`/bundle/` 安装包附件下载（支持 Range 断点续传）、`index.html` 不缓存
+- 服务器未装 pnpm 时自动降级为直接发布现有 `dist/`；未装 nginx 会报错并给出安装命令
+
 ## 空间分层（由下至上）
 
 | 层级 | 位置 | 说明 |
@@ -142,6 +161,9 @@ src/
     useDive.ts                 场景切换机：滚动进度 → 3D 转场（Z 深度 / 俯仰 / 偏航 / 滚转 / 侧倾）、缓动切入动画、滚轮手势、键盘、hash 深链
     downloadToast.ts           下载点击统一处理
 docs/preview/                  各场景预览截图
+deploy.sh                      Linux 一键部署（nginx 静态站点形态，见上文）
+deploy.conf                    部署配置（域名 / 证书 / 发布目录 / 构建策略）
+nginx/                         nginx 站点配置模板（deploy.sh 渲染后安装）
 ```
 
 ## 可访问性与降级
