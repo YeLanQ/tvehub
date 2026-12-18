@@ -1,4 +1,0 @@
-# 部署脚本与 nginx 模板必须 LF：Windows 检出 CRLF 会让 bash 在 Linux 上报错
-*.sh text eol=lf
-deploy.conf text eol=lf
-nginx/*.template text eol=lf
