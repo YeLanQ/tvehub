@@ -134,9 +134,9 @@ export const blueprint: SectionSpec[] = [
     scene: { name: '闪卡时代', navLabel: '闪卡' },
     props: {
       eyebrow: '闪卡时代',
-      titleLead: '把复杂，',
-      titleAccent: '折成一张闪卡',
-      titleTail: '。',
+      titleLead: '把想法，',
+      titleAccent: '画作一张闪卡',
+      titleTail: '',
       subtitle: 'MCP 把概念铺成白板，引擎和可复用的插件、技能，再把白板做成会互动的闪卡。',
       flow: [
         { no: '01', key: 'concept', title: '概念', tag: '一句话', desc: '写下一个想表达的念头' },
