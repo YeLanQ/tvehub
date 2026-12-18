@@ -16,8 +16,11 @@ html {
   scrollbar-width: none;
   -ms-overflow-style: none;
   background: var(--bg);
-  /* 触屏点选不出现系统高亮块 */
+  /* 触屏点选不出现系统高亮块；连续点按导航不触发双击缩放 */
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 html::-webkit-scrollbar {
@@ -38,6 +41,7 @@ body {
   font-size: 15px;
   line-height: 1.55;
   overflow-x: hidden;
+  touch-action: manipulation;
   /* 不使用 antialiased 瘦字模式，避免纯黑底上的细字被压薄、发虚 */
   -webkit-font-smoothing: auto;
   -moz-osx-font-smoothing: auto;

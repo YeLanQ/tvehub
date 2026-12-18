@@ -41,10 +41,28 @@ export function useDive(count: number, keys?: string[]): DiveControls {
   let lightFx = false
   let fxMedia: MediaQueryList | null = null
   let sceneEls: HTMLElement[] = []
+  let anchorEls: HTMLElement[] = []
 
   function refreshScenes() {
     const stage = trackRef.value?.querySelector<HTMLElement>('.stage-inner')
     sceneEls = stage ? Array.from(stage.querySelectorAll<HTMLElement>(':scope > .scene')) : []
+    anchorEls = trackRef.value
+      ? Array.from(trackRef.value.querySelectorAll<HTMLElement>('.snap-anchor'))
+      : []
+  }
+
+  /* 场景高度以吸附锚点的实际布局高度（100svh）为准，而不是 window.innerHeight：
+   * 手机浏览器地址栏伸缩会改变 innerHeight（lvh ↔ svh），用 innerHeight 会导致切换落位后
+   * 场景停在非零 local 上（看起来放大/缩小、倾斜），随后又被 resize 校正反复跳动。 */
+  function stepHeight() {
+    const a = anchorEls[0]
+    return (a && a.offsetHeight) || window.innerHeight || 1
+  }
+
+  function anchorTop(i: number) {
+    const idx = clamp(i, 0, Math.max(0, anchorEls.length - 1))
+    const a = anchorEls[idx]
+    return a ? a.getBoundingClientRect().top + window.scrollY : idx * stepHeight()
   }
 
   /* 镜头下潜动画（自定义缓动滚动，期间暂停 scroll-snap 以便逐帧呈现 3D 过渡） */
@@ -56,7 +74,7 @@ export function useDive(count: number, keys?: string[]): DiveControls {
   let wheelGestureUsed = false
   let busyUntil = 0
 
-  const vh = () => window.innerHeight || 1
+  const vh = () => stepHeight()
 
   function apply() {
     raf = 0
@@ -73,7 +91,7 @@ export function useDive(count: number, keys?: string[]): DiveControls {
     root.setProperty('--dive-roll', `${roll.toFixed(3)}deg`)
 
     const vhPx = vh()
-    if (sceneEls.length !== count) refreshScenes()
+    if (sceneEls.length !== count || anchorEls.length !== count) refreshScenes()
     sceneEls.forEach((el, i) => {
       const local = p - i
       const abs = Math.abs(local)
@@ -145,7 +163,8 @@ export function useDive(count: number, keys?: string[]): DiveControls {
 
   function go(index: number) {
     const target = clamp(Math.round(index), 0, count - 1)
-    const to = target * vh()
+    if (anchorEls.length !== count) refreshScenes()
+    const to = anchorTop(target)
     const from = window.scrollY
     cancelDive()
 
@@ -223,10 +242,11 @@ export function useDive(count: number, keys?: string[]): DiveControls {
     schedule()
     window.clearTimeout(resizeTimer)
     resizeTimer = window.setTimeout(() => {
-      cancelDive()
+      // 下潜动画进行中（如手机地址栏伸缩触发的 resize）不打断动画，落位后自会对齐
+      if (animRaf) return
       const p = window.scrollY / vh()
       const nearest = Math.round(p)
-      if (Math.abs(p - nearest) > 0.02) window.scrollTo({ top: nearest * vh(), behavior: 'auto' })
+      if (Math.abs(p - nearest) > 0.02) window.scrollTo({ top: anchorTop(nearest), behavior: 'auto' })
       apply()
     }, 140)
   }
@@ -305,8 +325,9 @@ export function useDive(count: number, keys?: string[]): DiveControls {
 
   function onHashChange() {
     cancelDive()
+    if (anchorEls.length !== count) refreshScenes()
     const idx = sceneIndexFromHash()
-    window.scrollTo({ top: idx * vh(), behavior: 'auto' })
+    window.scrollTo({ top: anchorTop(idx), behavior: 'auto' })
     apply()
   }
 
@@ -324,10 +345,10 @@ export function useDive(count: number, keys?: string[]): DiveControls {
     window.addEventListener('resize', onResize)
     window.addEventListener('keydown', onKeydown)
     window.addEventListener('hashchange', onHashChange)
+    refreshScenes()
     // 深链直达：首屏按 hash 定位到对应场景
     const start = sceneIndexFromHash()
-    if (start > 0) window.scrollTo({ top: start * vh(), behavior: 'auto' })
-    refreshScenes()
+    if (start > 0) window.scrollTo({ top: anchorTop(start), behavior: 'auto' })
     apply()
   })
 
