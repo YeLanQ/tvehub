@@ -161,7 +161,7 @@ printf '%s\n' "$CONF" > run/tvehub-release.conf.rendered
 
 if [ "$MODE" = "dry-run" ]; then
   echo "[deploy] dry-run：渲染稿已落 run/tvehub-release.conf.rendered（未构建、未发布、未装配置）"
-  echo "[deploy] 将执行：构建站点（BUILD=$BUILD）→ 同步 dist/bundle/ → 发布到 $WEB_ROOT"
+  echo "[deploy] 将执行：准备站点产物（BUILD=$BUILD）→ 发布到 $WEB_ROOT（含 bundle/）"
   echo "[deploy]           cp run/tvehub-release.conf.rendered → nginx 配置目录/tvehub-release.conf"
   echo "[deploy]           nginx -t && reload（或启动 nginx）→ 网关探活"
   exit 0
@@ -182,18 +182,32 @@ fi
 
 # ---------------------------------------------------------------------------
 # ③ 构建 + 物料就位 + 发布到 WEB_ROOT
+# 两种运行形态：
+#   · 源码树（仓库根执行）：有 pnpm 即构建（BUILD=auto/always）
+#   · 发布包（pack-release.sh 产物，无 package.json/src）：直接用包内 dist/，
+#     服务器无需 Node.js / pnpm
 # ---------------------------------------------------------------------------
+HAS_SOURCE=0
+if [ -f package.json ] && [ -f pnpm-lock.yaml ] && [ -d src ]; then
+  HAS_SOURCE=1
+fi
+
 NEED_BUILD=0
 case "$BUILD" in
-  always) NEED_BUILD=1 ;;
+  always)
+    [ "$HAS_SOURCE" = "1" ] || usage_fail "这是发布包（不含源码），无法现场构建——请在构建机重新打发布包，或改用 BUILD=auto/never"
+    NEED_BUILD=1
+    ;;
   never) ;;
   auto)
-    if command -v pnpm >/dev/null 2>&1; then
+    if [ "$HAS_SOURCE" = "1" ] && command -v pnpm >/dev/null 2>&1; then
       NEED_BUILD=1
-    elif [ -f dist/index.html ]; then
+    elif [ "$HAS_SOURCE" = "1" ]; then
+      [ -f dist/index.html ] || usage_fail "缺少构建产物 dist/index.html 且未安装 pnpm —— 请先在构建机执行 pnpm build 后上传，或安装 Node.js 18+ 与 pnpm"
       echo "[deploy] 未检测到 pnpm —— 跳过构建，使用现有 dist/"
     else
-      usage_fail "缺少构建产物 dist/index.html 且未安装 pnpm —— 请先在构建机执行 pnpm build 后上传，或安装 Node.js 18+ 与 pnpm"
+      [ -f dist/index.html ] || usage_fail "发布包缺少 dist/index.html（包不完整，请重新打发布包）"
+      echo "[deploy] 发布包形态（无源码树）——跳过构建，使用包内 dist/"
     fi
     ;;
 esac
@@ -209,14 +223,17 @@ if [ "$NEED_BUILD" = "1" ]; then
 fi
 [ -f dist/index.html ] || usage_fail "构建产物缺失 dist/index.html——无法部署"
 
-# bundle/ 安装包同步进 dist/bundle/（与 GitHub Actions 同源，相对路径下载可用）
+# bundle/ 安装包同步进 dist/bundle/（与 GitHub Actions 同源，相对路径下载可用）；
+# 发布包已预置 dist/bundle/，无顶层 bundle/ 时直接沿用
 if [ -d bundle ] && [ -n "$(ls -A bundle 2>/dev/null || true)" ]; then
   rm -rf dist/bundle
   mkdir -p dist/bundle
   cp -R bundle/. dist/bundle/
   echo "[deploy] 安装包已同步到 dist/bundle/（$(ls -1 dist/bundle | wc -l | tr -d ' ') 个文件）"
+elif [ -d dist/bundle ] && [ -n "$(ls -A dist/bundle 2>/dev/null || true)" ]; then
+  echo "[deploy] 使用已预置的 dist/bundle/（$(ls -1 dist/bundle | wc -l | tr -d ' ') 个文件）"
 else
-  echo "[deploy] 警告：bundle/ 为空或不存在——下载入口可能 404"
+  echo "[deploy] 警告：未找到安装包（bundle/ 或 dist/bundle/ 为空）——下载入口可能 404"
 fi
 
 DIST_REAL="$(realpath -m "$SCRIPT_DIR/dist" 2>/dev/null || printf '%s' "$SCRIPT_DIR/dist")"
