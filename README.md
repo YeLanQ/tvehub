@@ -42,38 +42,22 @@ pnpm preview    # 预览构建产物
 
 ### Nginx 一键部署（Linux 服务器）
 
-服务器**只接收发布包**（纯静态产物，不含源码与 node_modules，无需 Node.js / pnpm），流程分两步：
-
-**1. 本地 / CI 打发布包**（`deploy.sh` 与 studio 部署脚本同源设计）
+`deploy.sh` 与 studio 部署脚本同源设计：服务器已装 nginx 即可一键完成构建、发布与网关配置（脚本不代装 nginx）。
 
 ```bash
-pnpm pack:release                   # 等价于 ./scripts/pack-release.sh：pnpm build → 打 release/tvehub-release-v*.tar.gz
-./scripts/pack-release.sh --skip-build   # 跳过构建，直接打现有 dist/
-```
-
-发布包内含：`deploy.sh`、`deploy.conf`、`nginx/tvehub-release.conf.template`、`dist/`（已含 `dist/bundle/` 安装包）、`DEPLOY.txt`。
-
-**2. 上传到服务器解压并部署**（服务器需已安装 nginx，脚本不代装）
-
-```bash
-scp release/tvehub-release-v*.tar.gz user@server:/tmp/
-ssh user@server
-sudo mkdir -p /opt/tvehub-release && sudo chown "$USER" /opt/tvehub-release
-tar -xzf /tmp/tvehub-release-v*.tar.gz -C /opt/tvehub-release
-cd /opt/tvehub-release
-
-./deploy.sh                         # 明文 HTTP 80：同步 dist/ 到 /var/www/tvehub-release → 配 nginx → reload → 探活
+./deploy.sh                         # 明文 HTTP 80：自动构建 → 同步 bundle → 发布到 /var/www/tvehub-release → 配 nginx
 ./deploy.sh --domain example.com --cert /etc/letsencrypt/live/example.com/fullchain.pem \
             --key /etc/letsencrypt/live/example.com/privkey.pem   # TLS + 80→443 + HTTP/2
 ./deploy.sh --print-conf            # 只打印渲染后的 nginx 配置（零副作用）
-./deploy.sh --dry-run               # 渲染到 run/ 并预演，不发布不装配置
+./deploy.sh --dry-run               # 渲染到 run/ 并预演，不构建不发布
 ./deploy.sh --wire-include          # 主配置没有 include 通配时自动接线（备份 + 校验失败还原）
+./deploy.sh --skip-build            # 跳过构建，直接用现有 dist/ 发布
 ```
 
-- 服务器上脚本自动识别发布包形态：跳过构建，直接使用包内 `dist/`；配置可写在 `deploy.conf`（`DOMAIN` / `CERT` / `KEY` / `WEB_ROOT` / `BUILD`），命令行参数优先；模板在 `nginx/tvehub-release.conf.template`
-- 站点目录缺省 `/var/www/tvehub-release`（独立于部署包，nginx 可读）；重跑脚本 = 同步新包并 reload；`nginx -t` 失败自动回滚本次配置
+- 配置写在根目录 `deploy.conf`（`DOMAIN` / `CERT` / `KEY` / `WEB_ROOT` / `BUILD`），命令行参数优先；模板在 `nginx/tvehub-release.conf.template`
+- 站点目录缺省 `/var/www/tvehub-release`（独立于仓库，nginx 可读）；重跑脚本 = 重新构建发布并 reload；`nginx -t` 失败自动回滚本次配置
 - 网关只做静态伺服 + TLS + 压缩 / 连接闸：`/assets/` 带哈希资源长缓存、`/bundle/` 安装包附件下载（支持 Range 断点续传）、`index.html` 不缓存
-- 直接在仓库源码目录执行 `./deploy.sh` 也可以：有 pnpm 自动构建，没装 pnpm 则用现有 `dist/`；未装 nginx 会报错并给出安装命令
+- 服务器未装 pnpm 时自动降级为直接发布现有 `dist/`；未装 nginx 会报错并给出安装命令
 
 ## 空间分层（由下至上）
 
@@ -179,8 +163,6 @@ src/
 docs/preview/                  各场景预览截图
 deploy.sh                      Linux 一键部署（nginx 静态站点形态，见上文）
 deploy.conf                    部署配置（域名 / 证书 / 发布目录 / 构建策略）
-DEPLOY.txt                     发布包内的服务器部署说明
-scripts/pack-release.sh        打发布包（生成 release/tvehub-release-v*.tar.gz）
 nginx/                         nginx 站点配置模板（deploy.sh 渲染后安装）
 ```
 
