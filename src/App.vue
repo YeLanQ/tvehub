@@ -13,7 +13,7 @@
  *   3. DepthHud         顶部悬浮导航
  *   4. .toast           全局提示
  */
-import { computed } from 'vue'
+import { computed, provide } from 'vue'
 import OceanBackdrop from './system/backdrop/OceanBackdrop.vue'
 import DepthHud from './system/ui/DepthHud.vue'
 import { sectionRegistry } from './system/registry'
@@ -29,6 +29,9 @@ const { activeIndex, go } = useDive(
   count,
   sections.map((s) => s.key),
 )
+
+/** 当前台前场景索引：供需要懒加载（如闪卡模板）或接管键盘的区块读取 */
+provide('activeIndex', activeIndex)
 
 /** 按区块 key 跳转（CTA / 区块内部按钮都只认 key，不认索引） */
 function goKey(key: string) {

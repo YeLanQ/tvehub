@@ -104,6 +104,15 @@
 
   --ambient-fill: transparent;
   --ambient-edge: transparent;
+
+  /* —— 闪卡时代：卡片表面 / 顶部条 / 边线 / 概念白板 —— */
+  --card-face: #0c0c0e;
+  --card-bar: rgba(255, 255, 255, 0.035);
+  --card-edge: rgba(255, 255, 255, 0.2);
+  --card-edge-hi: rgba(255, 255, 255, 0.42);
+  --board-paper: #0a0a0c;
+  --board-dot: rgba(255, 255, 255, 0.17);
+  --board-sticky: rgba(255, 255, 255, 0.055);
 }
 
 /* —— 浅色：纯白底 + 纯黑字 —— */
@@ -160,5 +169,14 @@
 
     --bd-base: #ffffff;
     --bd-ocean: #ffffff;
+
+    /* —— 闪卡时代：浅色下的卡片与白板 —— */
+    --card-face: #ffffff;
+    --card-bar: rgba(0, 0, 0, 0.03);
+    --card-edge: rgba(0, 0, 0, 0.18);
+    --card-edge-hi: rgba(0, 0, 0, 0.42);
+    --board-paper: #fafafa;
+    --board-dot: rgba(0, 0, 0, 0.16);
+    --board-sticky: rgba(0, 0, 0, 0.035);
   }
 }

@@ -55,6 +55,30 @@ export interface ShowcaseProps {
   specs?: string[]
 }
 
+export interface FlashFlowStep {
+  /** 步骤序号，如 01 */
+  no: string
+  /** 步骤标识：concept / board / card */
+  key: string
+  title: string
+  /** 步骤标签，如 MCP / 引擎 × 插件 × 技能 */
+  tag?: string
+  desc: string
+}
+
+export interface FlashcardsProps {
+  eyebrow: string
+  titleLead: string
+  /** 强调的标题片段 */
+  titleAccent: string
+  titleTail?: string
+  subtitle: string
+  /** 概念 → 白板 → 闪卡 三步流程 */
+  flow: FlashFlowStep[]
+  /** 只展示指定闪卡 id；缺省展示 content/flashcards.ts 全部 */
+  cardIds?: string[]
+}
+
 export interface FinaleProps {
   eyebrow: string
   titleLead: string
@@ -69,6 +93,7 @@ export interface FinaleProps {
 
 export interface SectionPropsMap {
   hero: HeroProps
+  flashcards: FlashcardsProps
   matrix: MatrixProps
   showcase: ShowcaseProps
   finale: FinaleProps
@@ -100,6 +125,23 @@ export const blueprint: SectionSpec[] = [
       ctas: [
         { label: '查看产品矩阵', target: 'fleet', variant: 'primary', icon: 'down' },
         { label: '直达下载', target: 'finale', variant: 'ghost', icon: 'right' },
+      ],
+    },
+  },
+  {
+    type: 'flashcards',
+    key: 'flash',
+    scene: { name: '闪卡时代', navLabel: '闪卡' },
+    props: {
+      eyebrow: '闪卡时代',
+      titleLead: '把复杂，',
+      titleAccent: '折成一张闪卡',
+      titleTail: '。',
+      subtitle: 'MCP 把概念铺成白板，引擎和可复用的插件、技能，再把白板做成会互动的闪卡。',
+      flow: [
+        { no: '01', key: 'concept', title: '概念', tag: '一句话', desc: '写下一个想表达的念头' },
+        { no: '02', key: 'board', title: '白板', tag: 'MCP', desc: 'MCP 把概念展开成节点、层级与关系' },
+        { no: '03', key: 'card', title: '闪卡', tag: '引擎 × 插件 × 技能', desc: '引擎与可复用的插件、技能，把白板做成可交互闪卡' },
       ],
     },
   },
