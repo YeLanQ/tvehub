@@ -6,8 +6,6 @@ log_format tvehub_main '$remote_addr - $remote_user [$time_local] '
                        '"$request_method $uri $server_protocol" $status $body_bytes_sent '
                        '"$http_referer" "$http_user_agent"';
 limit_conn_zone $binary_remote_addr zone=tvehub_perip:10m;
-types_hash_max_size 4096;   # 压掉发行版小哈希桶的 types_hash 警告（无害但吵）
-server_tokens off;
 
 server {
     listen __MAIN_LISTEN__;
@@ -15,6 +13,10 @@ __SSL_LINES__
     ssl_protocols TLSv1.2 TLSv1.3;
     server_name __DOMAIN__;
 __HTTP2__
+    # 放在 server 级：http 级同名指令可能来自主配置或任意 include 文件，
+    # 写 http 级会撞「directive is duplicate」（server 级覆盖不冲突）
+    server_tokens off;
+    types_hash_max_size 4096;   # 压掉发行版小哈希桶的 types_hash 警告（无害但吵）
 
     root "__WEB_ROOT__";
     index index.html;

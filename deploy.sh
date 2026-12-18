@@ -323,17 +323,8 @@ fi
 CONF_PATH=""
 CONF_DIR=""
 if [ -n "$MAIN_CONF" ] && [ -f "$MAIN_CONF" ]; then
-  # 发行版主配置可能自带与我们模板相同的 http 级通用指令（Ubuntu 预置
-  # types_hash_max_size 2048 等）——http 级同名指令重复即 emerg。渲染稿按主
-  # 配置实况剔除我们的同名行：这类通用调优指令只该存在一份，主配置有就让
-  # 主配置说了算。自定义命名（log_format tvehub_main / map / limit_conn_zone
-  # tvehub_perip）不会撞名，不在剔除列。
-  for _d in types_hash_max_size server_tokens; do
-    if grep -qE "^[[:space:]]*$_d[[:space:]]" "$MAIN_CONF"; then
-      sed -i "/^[[:space:]]*$_d[[:space:]]/d" run/tvehub-release.conf.rendered
-      echo "[deploy] 主配置已有 $_d——渲染稿剔除本条避免 http 级重复"
-    fi
-  done
+  # server_tokens / types_hash_max_size 已放在模板的 server 块内（而非 http 级），
+  # 不会与主配置或其它 include 文件里的 http 级同名指令冲突，无需再按主配置剔除。
   CONF_DIR="$(dirname "$MAIN_CONF")"
   INCLUDE_DIR="$(detect_inc_dir "$CONF_DIR" "$MAIN_CONF")"
   if [ -n "$INCLUDE_DIR" ] && [ ! -d "$INCLUDE_DIR" ]; then
