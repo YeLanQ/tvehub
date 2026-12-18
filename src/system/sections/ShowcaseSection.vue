@@ -486,4 +486,13 @@ const specs = computed(() => p.value.specs ?? product.value.specs ?? [])
     display: none;
   }
 }
+
+/* 触屏 / 窄屏：标签与下载条不做毛玻璃采样 */
+@media (max-width: 768px), (pointer: coarse) {
+  .specs li,
+  .dl-main {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
 </style>

@@ -264,4 +264,12 @@ const quick = computed(() => {
     grid-template-columns: 1fr;
   }
 }
+
+/* 触屏 / 窄屏：下载入口不做毛玻璃采样 */
+@media (max-width: 768px), (pointer: coarse) {
+  .q-btn {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
 </style>

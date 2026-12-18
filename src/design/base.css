@@ -146,6 +146,11 @@ html.is-diving .stage-inner {
 
 /* 仅在切换动画期间提示合成层，静止时保持文字按原生渲染清晰显示 */
 html.is-diving .stage-inner > .scene {
+  will-change: transform, opacity;
+}
+
+/* 桌面端带景深虚化时，预提升 filter 合成层；触屏端不做整屏 blur，不提升 filter */
+html.dive-blur-fx.is-diving .stage-inner > .scene {
   will-change: transform, opacity, filter;
 }
 
@@ -307,6 +312,18 @@ html.is-diving .stage-inner > .scene {
 .toast-leave-to {
   opacity: 0;
   transform: translate(-50%, 16px);
+}
+
+/* ---------- 触屏 / 窄屏性能降级：去掉毛玻璃逐帧采样 ---------- */
+@media (max-width: 768px), (pointer: coarse) {
+  .btn,
+  .toast {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .btn-ghost {
+    background-color: var(--glass-float-hover);
+  }
 }
 
 /* ---------- 响应式通用 ---------- */

@@ -282,4 +282,13 @@ const props = defineProps<{ product: Product; index: number }>()
     display: none;
   }
 }
+
+/* 触屏 / 窄屏：卡片与按钮不做毛玻璃采样 */
+@media (max-width: 768px), (pointer: coarse) {
+  .card,
+  .dl-btn {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
 </style>

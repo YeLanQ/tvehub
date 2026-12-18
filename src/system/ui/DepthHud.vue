@@ -93,4 +93,13 @@ const emit = defineEmits<{ (e: 'go', index: number): void }>()
     font-size: 12.5px;
   }
 }
+
+/* 触屏 / 窄屏：固定导航不做毛玻璃采样，滚动时不再每帧重算背景虚化 */
+@media (max-width: 768px), (pointer: coarse) {
+  .hud-nav {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: color-mix(in srgb, var(--bg) 82%, var(--ink) 8%);
+  }
+}
 </style>

@@ -34,45 +34,45 @@ const expanded = ref(false)
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-/* ---------- 模板懒挂载与首帧就绪探测 ---------- */
+/* ---------- 模板按需挂载与首帧就绪探测 ----------
+ * 单个 TVE 模板自带完整运行时与持续渲染的 WebGL 画布，移动端同时在跑多个会明显卡顿。
+ * 因此任何时刻最多只保留一个 iframe：仅在场景台前、卡片正面朝上、未打开放大层时挂载；
+ * 离开场景 / 翻到白板 / 切换卡片 / 放大体验时卸载，回来再重新载入。
+ */
 
-const mountedIds = ref<Set<string>>(new Set())
-const readyIds = ref<Set<string>>(new Set())
-const bootTimers = new Map<string, number>()
-const readyTimers = new Map<string, number>()
+const deckFrameReady = ref(false)
+const expandFrameReady = ref(false)
 
-function mountCard(card?: Flashcard) {
-  if (!card || mountedIds.value.has(card.id)) return
-  const next = new Set(mountedIds.value)
-  next.add(card.id)
-  mountedIds.value = next
+/** 触屏 / 窄屏：连白板背面、放大层打开期间也卸载 iframe，保证手机上任何时刻只跑一块画布 */
+const lightPerf = ref(false)
+let perfMq: MediaQueryList | null = null
+function onPerfMqChange() {
+  lightPerf.value = perfMq?.matches ?? false
 }
 
-function markReady(id: string) {
-  if (readyIds.value.has(id)) return
-  const next = new Set(readyIds.value)
-  next.add(id)
-  readyIds.value = next
-}
-
-watch(
-  [isSceneActive, activeCard],
-  ([active, card]) => {
-    if (active) mountCard(card)
-  },
-  { immediate: true },
-)
+/** 牌组正面 iframe 是否应该挂载：离开场景一律卸载；轻量模式下翻面 / 放大也卸载 */
+const deckFrameOn = computed(() => {
+  if (!isSceneActive.value) return false
+  if (!lightPerf.value) return true
+  return !flipped.value && !expanded.value
+})
 
 function templateSrc(card: Flashcard) {
   return './' + card.template.split('/').map(encodeURIComponent).join('/')
 }
 
-function onFrameLoad(card: Flashcard, e: Event) {
-  const el = e.target as HTMLIFrameElement
-  window.clearInterval(bootTimers.get(card.id))
-  bootTimers.delete(card.id)
-  window.clearTimeout(readyTimers.get(card.id))
-  readyTimers.delete(card.id)
+let probeTimer = 0
+let readyTimer = 0
+
+function clearProbe() {
+  if (probeTimer) window.clearInterval(probeTimer)
+  if (readyTimer) window.clearTimeout(readyTimer)
+  probeTimer = 0
+  readyTimer = 0
+}
+
+function probeBoot(el: HTMLIFrameElement, mark: () => void) {
+  clearProbe()
 
   let win: Window | null = null
   let readable = false
@@ -85,12 +85,12 @@ function onFrameLoad(card: Flashcard, e: Event) {
 
   // 无法探测同源文档（例如直接以 file:// 打开产物）时，短暂等待后直接揭示
   if (!win || !readable) {
-    readyTimers.set(card.id, window.setTimeout(() => markReady(card.id), 700))
+    readyTimer = window.setTimeout(mark, 700)
     return
   }
 
   const started = performance.now()
-  const timer = window.setInterval(() => {
+  probeTimer = window.setInterval(() => {
     let booted = false
     try {
       booted = Boolean((win as unknown as { __tvePreviewBooted?: boolean }).__tvePreviewBooted)
@@ -98,13 +98,39 @@ function onFrameLoad(card: Flashcard, e: Event) {
       booted = true
     }
     if (booted || performance.now() - started > 15000) {
-      window.clearInterval(timer)
-      bootTimers.delete(card.id)
-      markReady(card.id)
+      window.clearInterval(probeTimer)
+      probeTimer = 0
+      mark()
     }
   }, 120)
-  bootTimers.set(card.id, timer)
 }
+
+function onDeckFrameLoad(e: Event) {
+  probeBoot(e.target as HTMLIFrameElement, () => (deckFrameReady.value = true))
+}
+
+function onExpandFrameLoad(e: Event) {
+  probeBoot(e.target as HTMLIFrameElement, () => (expandFrameReady.value = true))
+}
+
+/** iframe 被卸载 / 换卡 / 进入放大层时复位就绪态，下次挂载重新走探测 */
+function resetDeckFrame() {
+  deckFrameReady.value = false
+  clearProbe()
+}
+
+function resetExpandFrame() {
+  expandFrameReady.value = false
+  clearProbe()
+}
+
+watch(deckFrameOn, (on) => {
+  if (!on) resetDeckFrame()
+})
+
+watch(expanded, (open) => {
+  if (!open) resetExpandFrame()
+})
 
 /* ---------- 牌组切换 ---------- */
 
@@ -116,6 +142,8 @@ function select(i: number) {
   current.value = next
   flipped.value = false
   expanded.value = false
+  resetDeckFrame()
+  resetExpandFrame()
 }
 
 const nextCard = () => select(current.value + 1)
@@ -167,6 +195,7 @@ function onStageLeave() {
 /* ---------- 放大体验 ---------- */
 
 function openExpand() {
+  resetExpandFrame()
   expanded.value = true
 }
 
@@ -223,16 +252,17 @@ onMounted(() => {
   finePointer = pointerMq.matches
   pointerMq.addEventListener('change', onPointerMqChange)
   reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  perfMq = window.matchMedia('(max-width: 768px), (pointer: coarse)')
+  onPerfMqChange()
+  perfMq.addEventListener('change', onPerfMqChange)
   window.addEventListener('keydown', onKeydown, true)
 })
 
 onBeforeUnmount(() => {
   pointerMq?.removeEventListener('change', onPointerMqChange)
+  perfMq?.removeEventListener('change', onPerfMqChange)
   window.removeEventListener('keydown', onKeydown, true)
-  bootTimers.forEach((t) => window.clearInterval(t))
-  bootTimers.clear()
-  readyTimers.forEach((t) => window.clearTimeout(t))
-  readyTimers.clear()
+  clearProbe()
   document.documentElement.style.overflow = ''
 })
 </script>
@@ -334,14 +364,15 @@ onBeforeUnmount(() => {
 
                   <div class="view">
                     <iframe
-                      v-if="mountedIds.has(card.id)"
+                      v-if="i === current && deckFrameOn"
+                      :key="card.id"
                       class="view-frame"
                       :src="templateSrc(card)"
                       :title="`${card.title} · 互动闪卡`"
                       allow="fullscreen"
-                      @load="onFrameLoad(card, $event)"
+                      @load="onDeckFrameLoad"
                     ></iframe>
-                    <div v-if="!readyIds.has(card.id)" class="view-loading">
+                    <div v-if="!deckFrameReady" class="view-loading">
                       <span class="loading-dot"></span>正在载入闪卡模板
                     </div>
                     <span v-else-if="i === current" class="view-pill">移动指针 · 分层视差</span>
@@ -483,8 +514,12 @@ onBeforeUnmount(() => {
               :src="templateSrc(activeCard)"
               :title="`${activeCard.title} · 放大体验`"
               allow="fullscreen"
+              @load="onExpandFrameLoad"
             ></iframe>
-            <span class="view-pill">移动指针 · 感受分层视差</span>
+            <div v-if="!expandFrameReady" class="view-loading">
+              <span class="loading-dot"></span>正在载入闪卡模板
+            </div>
+            <span v-else class="view-pill">移动指针 · 感受分层视差</span>
           </div>
           <footer class="expand-foot">
             <span class="expand-meta"><i>插件</i>{{ activeCard.recipe.plugin }} · {{ activeCard.recipe.skills.join(' / ') }}</span>
@@ -1623,6 +1658,20 @@ onBeforeUnmount(() => {
 @media (max-height: 640px) and (min-width: 981px) {
   .cards-sub {
     display: none;
+  }
+}
+
+/* 触屏 / 窄屏：放大层背板与浮标不做毛玻璃采样（整屏 blur 在手机上非常重） */
+@media (max-width: 768px), (pointer: coarse) {
+  .expand {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: color-mix(in srgb, var(--bg) 95%, transparent);
+  }
+  .view-pill {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(16, 16, 20, 0.78);
   }
 }
 </style>

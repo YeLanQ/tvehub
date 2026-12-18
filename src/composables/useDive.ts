@@ -37,6 +37,15 @@ export function useDive(count: number, keys?: string[]): DiveControls {
   let resizeTimer = 0
   let reduceMotion = false
   let media: MediaQueryList | null = null
+  /* 触屏 / 窄屏：省掉整屏 filter: blur() 的逐帧重绘，只保留 transform + opacity 过渡，避免移动端滚动卡顿 */
+  let lightFx = false
+  let fxMedia: MediaQueryList | null = null
+  let sceneEls: HTMLElement[] = []
+
+  function refreshScenes() {
+    const stage = trackRef.value?.querySelector<HTMLElement>('.stage-inner')
+    sceneEls = stage ? Array.from(stage.querySelectorAll<HTMLElement>(':scope > .scene')) : []
+  }
 
   /* 镜头下潜动画（自定义缓动滚动，期间暂停 scroll-snap 以便逐帧呈现 3D 过渡） */
   let animRaf = 0
@@ -64,8 +73,8 @@ export function useDive(count: number, keys?: string[]): DiveControls {
     root.setProperty('--dive-roll', `${roll.toFixed(3)}deg`)
 
     const vhPx = vh()
-    const els = stage.querySelectorAll<HTMLElement>(':scope > .scene')
-    els.forEach((el, i) => {
+    if (sceneEls.length !== count) refreshScenes()
+    sceneEls.forEach((el, i) => {
       const local = p - i
       const abs = Math.abs(local)
 
@@ -120,7 +129,7 @@ export function useDive(count: number, keys?: string[]): DiveControls {
         `translate3d(0, ${ty.toFixed(2)}px, ${tz.toFixed(2)}px) ` +
         `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`
       el.style.opacity = opacity.toFixed(3)
-      el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none'
+      el.style.filter = !lightFx && blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none'
     })
   }
 
@@ -272,6 +281,11 @@ export function useDive(count: number, keys?: string[]): DiveControls {
     apply()
   }
 
+  function onFxChange(e: MediaQueryListEvent) {
+    lightFx = e.matches
+    apply()
+  }
+
   function sceneIndexFromHash(): number {
     if (!keys) return 0
     const key = window.location.hash.replace(/^#\/?/, '')
@@ -300,6 +314,10 @@ export function useDive(count: number, keys?: string[]): DiveControls {
     media = window.matchMedia('(prefers-reduced-motion: reduce)')
     reduceMotion = media.matches
     media.addEventListener('change', onMediaChange)
+    fxMedia = window.matchMedia('(max-width: 768px), (pointer: coarse)')
+    lightFx = fxMedia.matches
+    fxMedia.addEventListener('change', onFxChange)
+    if (!lightFx) document.documentElement.classList.add('dive-blur-fx')
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('wheel', onWheel, { passive: false })
     window.addEventListener('touchstart', onTouchStart, { passive: true })
@@ -309,6 +327,7 @@ export function useDive(count: number, keys?: string[]): DiveControls {
     // 深链直达：首屏按 hash 定位到对应场景
     const start = sceneIndexFromHash()
     if (start > 0) window.scrollTo({ top: start * vh(), behavior: 'auto' })
+    refreshScenes()
     apply()
   })
 
@@ -317,6 +336,8 @@ export function useDive(count: number, keys?: string[]): DiveControls {
     cancelDive()
     window.clearTimeout(resizeTimer)
     media?.removeEventListener('change', onMediaChange)
+    fxMedia?.removeEventListener('change', onFxChange)
+    document.documentElement.classList.remove('dive-blur-fx')
     window.removeEventListener('scroll', onScroll)
     window.removeEventListener('wheel', onWheel)
     window.removeEventListener('touchstart', onTouchStart)
