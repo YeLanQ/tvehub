@@ -32,11 +32,20 @@ jobs:
           node-version: 22
           cache: pnpm
 
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Build site
         run: pnpm build
+
+      - name: Include flashcard templates in build output
+        run: |
+          mkdir -p dist/templates
+          cp -f templates/*.html dist/templates/
+          ls -la dist/templates
 
       - name: Include installers in build output
         run: |
